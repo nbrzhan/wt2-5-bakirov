@@ -5,6 +5,8 @@ Nurzhan Bakirov · Student ID 241276
 
 Gatefold calculates ticket prices in Kazakhstani tenge. It shows which discounts apply, adds a service fee and keeps a local history of successful calculations. The form and JSON API use the same calculator.
 
+Repository [nbrzhan/wt2-5-bakirov](https://github.com/nbrzhan/wt2-5-bakirov) · Assignment tag `a1-final`
+
 ## Run locally
 
 Use Node.js 24 LTS and npm. From the directory containing `package.json`, run the following commands.
@@ -76,5 +78,11 @@ The pure calculator accepts validated input, so the same tests cover both HTTP e
 | ![Ticket form prefilled for a student group](docs/screenshots/form.jpg) | ![Three discounts and a total of 64,260 tenge](docs/screenshots/result.jpg) |
 | **HTTP 400 with the original values** | **GET /api/calculate in the browser** |
 | ![Quantity zero rejected](docs/screenshots/error.jpg) | ![JSON response showing the breakdown](docs/screenshots/api.jpg) |
+
+### Postman · GET /api/calculate
+
+The student group request returned HTTP 200 with a price of 6,120 ₸ per ticket, a service fee of 3,060 ₸ and a total of 64,260 ₸. Open the screenshot to inspect the full response.
+
+[![Postman showing all four inputs, three discounts and the final total](docs/screenshots/postman.jpg)](docs/screenshots/postman.jpg)
 
 [Mobile layout at 360 px](docs/screenshots/mobile.jpg) · [AI disclosure](AI_USAGE.md) · [Defense notes](docs/DEFENSE.md)

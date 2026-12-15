@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 185">
+  <defs>
+    <pattern id="halftone" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".75" fill="#131430" opacity=".22"/>
+    </pattern>
+    <path id="spark" d="M0 -14Q1 -1 12 0Q1 1 0 14Q-1 1 -12 0Q-1 -1 0 -14" fill="#fffada"/>
+    <path id="person" d="M-27 30Q-27 9 -10 7L-6 4Q-16 -12 -6 -17Q10 -24 11 -8L8 3L13 7Q28 10 29 30Z"/>
+    <path id="hand" d="M-8 2L-6 -37L-12 -46L-14 -58Q-13 -62 -10 -58L-6 -51L-7 -71Q-6 -76 -3 -72L0 -56L4 -59L8 -56L15 -68Q19 -71 18 -65L11 -46L3 -34L6 2Z"/>
+  </defs>
+  <rect width="440" height="185" fill="#4137ea"/>
+  <path fill="#7169ff" d="M213 170L37 0H0ZM213 170L131 0H99ZM213 170L440 6V0H385ZM213 170L440 82V60ZM213 170L301 0H277ZM213 170L0 64V89Z"/>
+  <circle cx="224" cy="130" r="109" fill="#ff927e"/>
+  <circle cx="224" cy="130" r="87" fill="#ffda50"/>
+  <path fill="#fff19a" d="M130 116H318L319 126H129ZM141 94H303L306 99H138ZM144 77H301V79H144Z"/>
+  <rect width="440" height="185" fill="url(#halftone)"/>
+  <g>
+    <use href="#spark" x="66" y="60"/><use href="#spark" transform="translate(89 40)scale(.55)"/>
+    <use href="#spark" transform="translate(350 72)scale(1.4)"/><use href="#spark" x="372" y="43"/>
+    <use href="#spark" transform="translate(394 69)scale(.6)"/><use href="#spark" x="122" y="31"/>
+  </g>
+  <g fill="#19152d">
+    <use href="#hand" transform="translate(50 170)rotate(-24)scale(.82)"/>
+    <use href="#hand" transform="translate(87 151)rotate(13)scale(1.12)"/>
+    <use href="#hand" transform="translate(166 161)rotate(-20)scale(.7)"/>
+    <use href="#hand" transform="translate(270 164)rotate(21)scale(.84)"/>
+    <use href="#hand" transform="translate(356 164)rotate(-15)scale(.66)"/>
+    <use href="#hand" transform="translate(388 160)rotate(15)scale(.91)"/>
+    <path d="M181 169L200 121L198 106L202 98L205 101L205 111L216 96Q222 91 220 98L213 114L219 121L225 116L223 108L225 101L229 109L229 119L220 129L211 128L202 169Z"/>
+    <path d="M264 169L248 122L249 111L246 102L241 98L236 105L229 96Q224 92 225 98L234 113L231 118L226 116L223 121L232 129L239 128L245 169Z"/>
+    <use href="#person" x="0" y="149"/><use href="#person" x="34" y="163"/>
+    <use href="#person" transform="translate(69 148)scale(1.25)"/>
+    <use href="#person" x="103" y="163"/><use href="#person" x="134" y="153"/>
+    <use href="#person" x="171" y="158"/><use href="#person" transform="translate(221 162)scale(1.4)"/>
+    <use href="#person" x="257" y="164"/><use href="#person" x="293" y="151"/>
+    <use href="#person" transform="translate(328 155)scale(1.4)"/>
+    <use href="#person" x="366" y="165"/><use href="#person" x="397" y="153"/><use href="#person" x="436" y="146"/>
+    <path d="M0 169H440V185H0Z"/>
+  </g>
+  <g fill="#fff" font-family="monospace" font-weight="bold" font-size="11" letter-spacing="1.6">
+    <text x="19" y="26">GATEFOLD</text><text x="421" y="26" text-anchor="end">№ 005</text>
+  </g>
+</svg>

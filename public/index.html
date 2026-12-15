@@ -1,0 +1,14 @@
+<form method="post" action="/calculate" class="panel">
+  {{alert}}
+  {{basePrice}}
+  <div class="pair">
+    {{quantity}}
+    {{daysBefore}}
+  </div>
+  <fieldset>
+    <legend>Buyer type</legend>
+    <div class="choices">{{buyerType}}</div>
+    {{buyerError}}
+  </fieldset>
+  <button class="button">Calculate price <span aria-hidden="true">→</span></button>
+</form>

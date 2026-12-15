@@ -1,0 +1,127 @@
+:root {
+  --ink: #19192e;
+  --muted: #636477;
+  --blue: #473be4;
+  --line: #dedee7;
+  --paper: #f6f6fb;
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column }
+.wrap { width: min(984px, 92%); margin: 0 auto }
+header { background: white; border-bottom: 1px solid var(--line) }
+.bar, .brand, nav, .row, footer, .actions, .tear, .button, .total {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.bar { min-height: 76px }
+a { color: var(--blue); text-decoration: none; font-weight: 600 }
+a:hover { text-decoration: underline }
+.brand { font-size: 24px; font-weight: 800; color: var(--ink); gap: 10px; letter-spacing: -.9px }
+.brand:hover, nav a:hover, .button:hover { text-decoration: none }
+.brand b { background: var(--blue); padding: 6px; color: white; border-radius: 10px; transform: rotate(-9deg) }
+svg { display: block; width: 23px; height: 23px }
+nav a { color: var(--muted); font-size: 14px; padding: 9px 16px; border-radius: 9px }
+nav a[aria-current], nav a:hover { background: #eeecff; color: var(--blue) }
+main.wrap { padding: clamp(32px, 6vh, 78px) 0; flex: 1 }
+h1, h2, h3, p { margin: 0 }
+h1 { font-size: clamp(34px, 4vw, 50px); line-height: 1.1; letter-spacing: -.05em }
+h2 { font-size: 22px; letter-spacing: -.7px }
+h3 { font-size: 17px; border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px }
+p { color: var(--muted); line-height: 1.6; margin-block: 14px }
+.intro { margin: 10px 0 28px; font-size: 17px }
+.grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 32px; align-items: start }
+.panel, .stub {
+  min-width: 0; background: #fff; border-radius: 22px; overflow: hidden;
+  box-shadow: 0 6px 20px #26214d08, 0 1px 3px #26214d0c; border: 1px solid #e5e4ef;
+}
+.panel { padding: 32px }
+form, .pair, .choices { display: grid; gap: 22px }
+.pair, .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+.choices { grid-template-columns: repeat(3, 1fr); gap: 10px }
+label, legend { display: block; font-size: 14px; font-weight: 600; margin-bottom: 9px; padding: 0 }
+fieldset { padding: 0; border: none; margin: 0; min-width: 0 }
+.input { position: relative }
+.input span {
+  position: absolute; right: 16px; top: 50%; transform: translateY(-50%); pointer-events: none;
+  font-weight: 600; font-size: 13px; color: var(--muted);
+}
+.input svg { width: 19px; height: 19px }
+input[type=number] {
+  border-radius: 10px; width: 100%; border: 1px solid #d6d6e2; font: inherit;
+  color: var(--ink); padding: 13px 46px 13px 15px; background: #fdfdff; font-weight: 500;
+}
+input:focus-visible, .choice:focus-within, a:focus-visible, button:focus-visible {
+  outline: 3px solid #9c96fa; outline-offset: 2px;
+}
+.choice {
+  display: grid; justify-items: center; border: 1px solid #d6d6e2; border-radius: 12px;
+  padding: 14px 4px 12px; cursor: pointer; margin: 0; position: relative;
+}
+.choice input { position: absolute; width: 1px; height: 1px; opacity: 0 }
+.choice b { margin-top: 6px }
+.choice span { font-size: 12px; font-weight: 500; color: var(--muted) }
+.choice:has(:checked) {
+  border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); background: #f0eeff; color: var(--blue);
+}
+.choice:has(:checked) span { color: inherit }
+.choice:hover, input:hover { border-color: var(--blue) }
+.button {
+  justify-content: center; width: 100%; background: var(--blue); border-radius: 12px; margin-top: 6px;
+  color: white; border: 0; cursor: pointer; min-height: 54px; font: inherit; font-weight: 650;
+}
+.button:hover { background: #382dc2 }
+.button span { font-size: 23px; line-height: 1 }
+.stub img { display: block; width: 100%; height: auto }
+.stubBody { padding: 24px 30px }
+.stubBody h2 { margin-bottom: 16px }
+.row { margin-top: 12px; font-size: 15px }
+.row:first-child { margin-top: 0 }
+.row span { color: var(--muted) }
+.row strong, li strong { font-variant-numeric: tabular-nums; text-align: right }
+.stubBody h2 ~ .row:not(:last-child) strong { color: #10734f }
+.tear { position: relative; padding: 22px 30px; border-top: 2px dashed #dcdce6; font: bold 12px monospace; letter-spacing: 1.5px }
+.tear::before, .tear::after {
+  content: ""; width: 27px; height: 27px; border-radius: 50%; background: var(--paper);
+  position: absolute; top: -15px; left: -15px; border: 1px solid #e5e4ef;
+}
+.tear::after { left: auto; right: -15px }
+.barcode { width: 46%; height: 34px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 7px, var(--ink) 7px 11px, transparent 11px 14px, var(--ink) 14px 15px, transparent 15px 17px) }
+.total { font-weight: 600; margin-top: 18px; flex-wrap: wrap }
+.total strong { font-size: 25px; color: var(--blue); letter-spacing: -.6px }
+section .button, .actions { margin-top: 28px }
+.link { display: block; text-align: center; margin-top: 16px; font-size: 14px }
+.badge, .row .badge { border-radius: 24px; padding: 5px 12px; font-size: 13px; font-weight: 650; color: #255b8e; background: #e4f2ff }
+.student, .row .student { color: #137254; background: #d9f8ec }
+.senior, .row .senior { color: #823f14; background: #ffedd6 }
+[role=alert], small { color: #ad2337; overflow-wrap: anywhere }
+[role=alert] { padding: 12px; background: #ffedf1; border-radius: 8px; font-size: 14px }
+input[aria-invalid] { border-color: #c42b42; background: #fff9fa }
+small { display: block; margin-top: 5px }
+ol { padding: 0; margin: 0 }
+li { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; justify-items: start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line) }
+time { display: block; font-size: 13px; color: var(--muted) }
+footer { padding: 22px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted) }
+@media (max-width: 800px) {
+  .grid { grid-template-columns: 1fr; gap: 24px }
+  .wrap { max-width: 540px }
+  .panel, .stubBody, .tear { padding: 22px }
+  .bar { flex-wrap: wrap; padding: 14px 0 }
+  nav { gap: 4px }
+  nav a { padding: 8px 10px }
+  li { grid-template-columns: 1fr auto }
+  li div { grid-row: 2; grid-column: 1 / -1 }
+}
+@media (max-width: 510px) {
+  .bar, footer { flex-direction: column; align-items: start }
+  nav { width: 100%; justify-content: space-between }
+  .intro { font-size: 15px }
+  .panel { padding: 18px }
+  .pair { grid-template-columns: 1fr; gap: 18px }
+  form { gap: 18px }
+  .choices { gap: 6px }
+  .actions, .row { flex-wrap: wrap; font-size: 14px }
+  .total strong { font-size: 21px }
+  footer { gap: 6px }
+}

@@ -1,0 +1,10 @@
+{
+  "fullName": "Nurzhan Bakirov",
+  "studentId": "241276",
+  "input": {
+    "basePrice": 10000,
+    "quantity": 10,
+    "buyerType": "student",
+    "daysBefore": 30
+  }
+}

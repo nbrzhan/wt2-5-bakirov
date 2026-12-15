@@ -1,0 +1,125 @@
+{
+  "info": {
+    "name": "Gatefold · Variant 5",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Student group",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/calculate?basePrice=10000&quantity=10&buyerType=student&daysBefore=30"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Student total\", () => pm.expect(pm.response.json().result.total).to.equal(64260));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid form",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3000/calculate",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "basePrice",
+              "value": "10000",
+              "type": "text"
+            },
+            {
+              "key": "quantity",
+              "value": "0",
+              "type": "text"
+            },
+            {
+              "key": "buyerType",
+              "value": "student",
+              "type": "text"
+            },
+            {
+              "key": "daysBefore",
+              "value": "30",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid query",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/calculate?basePrice=10000&quantity=0&buyerType=student&daysBefore=30"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Quantity error\", () => pm.expect(pm.response.json().details).to.have.property(\"quantity\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Last ten",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/history?limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Download history",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/history.csv"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

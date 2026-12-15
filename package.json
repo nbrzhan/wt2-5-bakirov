@@ -1,0 +1,20 @@
+{
+  "name": "wt2-5-bakirov",
+  "version": "1.0.0",
+  "description": "Event Ticketing — WT2 Assignment 1",
+  "main": "server.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [],
+  "author": "Nurzhan Bakirov",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "private": true,
+  "dependencies": {}
+}

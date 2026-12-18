@@ -51,5 +51,5 @@ export async function clear(req, res) {
 }
 
 export async function csv(req, res) {
-  res.attachment('history.csv').send(toCsv(await req.app.locals.history.list()));
+  res.type('text/csv').set('Content-Disposition', 'attachment; filename="history.csv"').send(toCsv(await req.app.locals.history.list()));
 }

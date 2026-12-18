@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+<section class="narrow">
+  <p class="kicker">Quote saved · <%= input.buyerType %></p>
+  <h1><%= money(result.total) %></h1>
+  <dl>
+    <dt>Tickets</dt><dd><%= input.quantity %> × <%= money(input.basePrice) %></dd>
+    <dt>Days before</dt><dd><%= input.daysBefore %></dd>
+    <% for (const discount of result.discounts) { %>
+    <dt><%= discount.label %></dt><dd>−<%= discount.percent %>%</dd>
+    <% } %>
+    <dt>Price per ticket</dt><dd><%= money(result.pricePerTicket) %></dd>
+    <dt>Subtotal</dt><dd><%= money(result.subtotal) %></dd>
+    <dt>Service fee (5%)</dt><dd><%= money(result.serviceFee) %></dd>
+  </dl>
+  <div class="actions"><a class="button" href="/calculator">New quote</a><a href="/history">View history</a></div>
+</section>
+<%- include('partials/footer') %>

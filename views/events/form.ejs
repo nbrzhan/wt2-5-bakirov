@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<% const url = event ? '/events/' + event.id : '/events'; %>
+<section class="narrow">
+  <a href="<%= url %>">← <%= event ? 'Event details' : 'All events' %></a>
+  <h1><%= title %></h1>
+  <% if (Object.keys(errors).length) { %><p class="alert" role="alert">Please correct the marked fields and try again.</p><% } %>
+  <form method="post" action="<%= url %>" class="grid">
+    <% for (const [name, field] of Object.entries(fields)) {
+      const value = String(values[name] ?? '');
+      const invalid = Boolean(errors[name]); %>
+      <label class="<%= name === 'title' ? 'wide' : '' %>"><%= field.label %>
+        <% if (field.type === 'enum') { %>
+          <select name="<%= name %>" required aria-invalid="<%= invalid %>">
+            <option value="">Choose category</option>
+            <% if (value && !field.values.includes(value)) { %><option selected disabled><%= value %></option><% } %>
+            <% for (const category of field.values) { %><option <%= value === category ? 'selected' : '' %>><%= category %></option><% } %>
+          </select>
+        <% } else if (field.type === 'string') { %>
+          <input name="<%= name %>" required minlength="<%= field.min %>" maxlength="<%= field.max %>" value="<%= value %>" aria-invalid="<%= invalid %>">
+        <% } else if (field.type === 'date') { %>
+          <input name="startsAt" required type="datetime-local" min="<%= new Date(Date.now()+18060000).toISOString().slice(0,16) %>" value="<%= value.slice(0,16) %>" aria-invalid="<%= invalid %>">
+        <% } else { %>
+          <input type="number" required name="<%= name %>" min="<%= field.min %>" max="<%= field.max %>" step="<%= field.step ?? 1 %>" value="<%= value %>" aria-invalid="<%= invalid %>">
+        <% } %>
+        <% if (invalid) { %><span class="invalid"><%= errors[name] %></span><% } %>
+      </label>
+    <% } %>
+    <div class="actions wide"><button><%= event ? 'Save changes' : 'Create event' %></button><a href="<%= url %>">Cancel</a></div>
+  </form>
+</section>
+<%- include('../partials/footer') %>

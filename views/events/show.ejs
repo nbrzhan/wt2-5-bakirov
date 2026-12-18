@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<a href="/events">← All events</a>
+<article class="detail">
+  <img src="/<%= event.category %>.svg" alt="">
+  <section>
+    <p class="kicker"><%= event.category %> · <%= event.city %></p>
+    <h1><%= event.title %></h1>
+    <dl>
+      <dt>Starts</dt><dd><%= date(event.startsAt) %> (UTC+5)</dd>
+      <dt>Venue</dt><dd><%= event.venue %></dd>
+      <dt>Capacity</dt><dd><%= event.capacity.toLocaleString('en-US') %></dd>
+      <dt>Ticket price</dt><dd><%= money(event.price) %></dd>
+    </dl>
+    <div class="actions">
+      <a class="button" href="/events/<%= event.id %>/edit">Edit event</a>
+      <form data-confirm method="post" action="/events/<%= event.id %>/delete"><button class="delete">Delete event</button></form>
+    </div>
+  </section>
+</article>
+<%- include('../partials/footer') %>

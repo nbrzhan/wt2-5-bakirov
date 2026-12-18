@@ -7,7 +7,7 @@ export function errorHandler(err, req, res, next) {
   const api = /^\/api(?:\/|$)/i.test(req.path);
   const message = status === 500 ? 'Internal server error' :
     err.type === 'entity.parse.failed' ? 'Invalid JSON body.' : err.message;
-  res.status(status);
+  res.locals.path = req.path; res.status(status);
   if (status === 500) {
     console.error(err.stack);
     if (api) return res.json({ error: message });

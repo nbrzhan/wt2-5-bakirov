@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<section class="narrow">
+<h1>Quote history</h1>
+<p>Last ten quotes · UTC+5</p>
+<ol>
+<% for (const row of rows) { %>
+<li><a href="/calculator?receipt=<%= row.id %>"><%= money(row.result.total) %></a> · <%= row.input.quantity %> × <%= row.input.buyerType %> · <%= date(row.createdAt) %></li>
+<% } %>
+</ol>
+<div class="actions"><a class="button" href="/calculator">New quote</a>
+<% if (rows.length) { %><a href="/api/history.csv">Download all as CSV</a><% } %></div>
+</section>
+<%- include('partials/footer') %>

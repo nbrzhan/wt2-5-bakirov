@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createServer } from '../server.js';
+import { createApp } from '../app.js';
 import { createStorage } from '../lib/storage.js';
 import seed from '../data/seed.json' with { type: 'json' };
 
@@ -16,7 +16,7 @@ const post = body => ({
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'gatefold-'));
   const file = join(root, 'history.json');
-  const server = createServer(createStorage(file)).listen(0, '127.0.0.1');
+  const server = createApp(createStorage(file)).listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(async () => {
     await new Promise(resolve => server.close(resolve));

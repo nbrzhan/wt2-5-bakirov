@@ -1,0 +1,6 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+ <path fill="#3220c1" d="M0 0h400v300H0z"/>
+ <g fill="#66dfce" transform="rotate(-20 200 150)">
+ <ellipse cx="80" cy="150" rx="44" ry="165"/><ellipse cx="200" cy="150" rx="66" ry="195"/><ellipse cx="320" cy="150" rx="44" ry="165"/>
+ </g><circle cx="205" cy="150" r="41" fill="#3220c1"/>
+</svg>

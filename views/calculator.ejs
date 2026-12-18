@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<section class="narrow">
+<p class="kicker">Ticket pricing · KZT</p>
+<h1>Ticket calculator</h1>
+<% if (eventTitle) { %><p class="lead"><%= eventTitle %></p><% } %>
+<p>Save 15% when booking at least 30 days early and 10% on groups of 10 or more. A 5% fee applies after discounts.</p>
+<form method="post" action="/calculate" class="grid">
+  <% for (const [name, rule] of Object.entries(limits)) { %>
+    <label class="<%= name === 'basePrice' ? 'wide' : '' %>"><%= rule.label %>
+      <input name="<%= name %>" type="number" value="<%= values[name] ?? '' %>" required min="<%= rule.min %>" max="<%= rule.max %>" step="<%= rule.step %>">
+      <span class="invalid"><%= errors[name] %></span>
+    </label>
+  <% } %>
+  <fieldset class="wide"><legend>Buyer type</legend>
+    <% for (const buyer of buyers) { %>
+    <label><input type="radio" name="buyerType" value="<%= buyer %>" required <%= values.buyerType === buyer ? 'checked' : '' %>> <%= buyer %></label>
+    <% } %>
+    <span class="invalid"><%= errors.buyerType %></span>
+  </fieldset>
+  <button class="wide">Calculate price →</button>
+</form>
+</section>
+<%- include('partials/footer') %>

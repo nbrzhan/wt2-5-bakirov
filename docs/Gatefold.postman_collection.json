@@ -1,9 +1,81 @@
 {
   "info": {
-    "name": "Gatefold · Variant 5",
+    "name": "Gatefold · Assignment 2 · Variant 5",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
+    {
+      "name": "Music in Almaty",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/events?q=Almaty&category=Music&sort=price&order=desc&limit=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Event details",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/events/5d105834-e00e-4872-ad38-fe598cd20f11"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing event",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/events/missing"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid sort",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/events?sort=invalid"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
     {
       "name": "Student group",
       "request": {

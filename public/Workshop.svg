@@ -1,0 +1,6 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+ <path fill="#ffcae1" d="M0 0h400v300H0z"/>
+ <g transform="rotate(21 200 150)" stroke="#4435df" stroke-width="59">
+  <path d="M200 -60v420M-10 150h420M50 0l300 300M50 300L350 0"/>
+ </g><circle cx="200" cy="150" r="48" fill="#ffca2c"/>
+</svg>

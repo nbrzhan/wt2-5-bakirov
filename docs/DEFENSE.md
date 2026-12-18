@@ -1,45 +1,39 @@
-# Gatefold · Подготовка к защите A1
+# Gatefold defense guide
 
-## Как показать ошибку в форме
+## Walk through one failed submission
 
-Запусти `npm start` и открой [историю](http://127.0.0.1:3000/history). Запомни последнюю запись. В Postman выбери **Invalid form** и нажми Send. В терминале тот же запрос можно выполнить так.
+Run `npm start` and open /events/new. Use this command in a second terminal to send a zero capacity directly to the server. The browser normally blocks it with min=1.
 
 ```sh
-curl -i -d 'basePrice=10000&quantity=0&buyerType=student&daysBefore=30' http://127.0.0.1:3000/calculate
+curl -i http://localhost:3000/events \
+  -d 'title=Demo&category=Music&startsAt=2099-06-01T19:00&city=Almaty&venue=Studio&price=5000&capacity=0'
 ```
 
-Ожидается **400 Bad Request** и HTML с сохранёнными значениями. В обычной форме браузер сам блокирует ноль из-за `min="1"`. Запрос из терминала показывает, почему сервер тоже должен проверять данные.
+1. The URL-encoded parser builds req.body. The JSON parser and static middleware pass this request on.
+2. The logger registers a finish callback. The app sets the navigation path and cache policy. The pages router has no matching POST.
+3. The /events router matches POST /. The submission middleware sets res.locals.eventForm. There is no ID to load for creation.
+4. validate(eventSchema) checks every field. Capacity parses as an integer but fails its minimum. The validator calls next(err) with status 400 and a capacity message.
+5. Express skips save, the remaining normal handlers and the 404 middleware. The service and repository receive no write.
+6. errorHandler sets 400 and renders events/form with the original values and field messages. The logger prints method, URL, status and elapsed milliseconds after the response finishes.
 
-| Где открыть код | Что показать и объяснить |
-| --- | --- |
-| `server.js`, строки 66–73 | Node вызывает обработчик с объектами запроса и ответа. Таймер запускается сразу. Лог появится по событию finish. |
-| `server.js`, 79–96 и 44–51 | Из URL берётся pathname. В Map находится ключ POST /calculate и соответствующая функция postForm. |
-| `server.js`, 24–31 и `lib/http-utils.js`, readBody | Тело приходит частями. Код считает байты, объединяет буферы и разбирает строку через URLSearchParams. Слишком большое тело получает 413. |
-| `lib/validate.js`, validate | Строка «0» присутствует и содержит цифру. После преобразования в число она меньше минимума 1. В errors.quantity попадает сообщение. Проверка остальных полей продолжается. |
-| `server.js`, 12–21 | При ok равном false метод sendHtml возвращает 400. Ранний return останавливает обработку до calculate и storage.append. |
-| `lib/views.js`, form и field | Исходные значения возвращаются в поля. Текст экранируется, рядом с некорректным полем выводится причина. |
-| Терминал и /history | В логе видны метод, путь, 400 и длительность. В истории нет новой записи. |
+Change capacity to 120. The controller calls the service, which checks availability inside the repository queue. The first successful request returns 303. A repeat at the same city, venue and instant returns 409. Clean up the demo through the event details page.
 
-**Контрольный пример.** Поменяй quantity на 10. При исходной цене 10 000 ₸ студент платит 8 000 ₸. За раннее бронирование цена уменьшается до 6 800 ₸. Групповая скидка даёт 6 120 ₸ за билет. Сбор равен 61 200 × 0,05 = 3 060 ₸. Итог 64 260 ₸. Если поставить 29 дней, ранняя скидка исчезнет, итог станет 75 600 ₸.
+## Ten short answers
 
-## Ten short answers for the oral defense
+1. **Middleware** receives req, res and next. Calling next() continues the normal chain. Calling next(err) selects error handlers. A request hangs if a handler neither responds nor passes control onward.
+2. **Errors** use four parameters so Express recognises the handler. It comes last because Express searches forward. Rejected async handlers in Express 5 also reach it.
+3. **MVC** separates event storage, EJS rendering and HTTP decisions. The service owns booking rules so neither view nor controller has to know how events are stored.
+4. **Inputs** come from req.params.id for a path segment, req.query.category for a list filter and req.body.capacity for a submitted field.
+5. **Responses** use send for a body, json for serialised data, render for an EJS page and redirect for a new location.
+6. **Post/Redirect/Get** uses a 303 after writing. The browser follows with GET. Reloading repeats the read.
+7. **Escaping** with `<%= %>` treats user titles as text. Raw `<%- %>` can turn input into markup and allow XSS. Only trusted partials use raw output.
+8. **Routers** group related handlers. Mounting at /events lets the module declare relative paths and reuse validation.
+9. **Startup** belongs in server.js. Importing app.js lets Supertest supply a temporary listener and a test repository.
+10. **Static files** include the SVGs, CSS and confirmation script. The event list is dynamic because each request selects records and renders EJS.
 
-1. **What are createServer, req and res?** createServer registers a request listener. The incoming message carries the method, URL, headers and a readable stream. The response object sends a status, headers and body. The network can deliver the body in several chunks.
-2. **GET and POST.** GET usually reads a resource using a URL and query string. HTTP defines it as safe and idempotent. POST submits a body for processing and may create new state each time. A1 requires recording every calculation, so repeating this GET also adds a history entry. For an API where saving is the main operation, use POST.
-3. **Content-Type.** It tells the recipient how to interpret the bytes. Sending HTML as text/plain displays the tags as text.
-4. **Status codes.** Invalid quantity gives 400, a missing path gives 404, a wrong method gives 405 with Allow, and an oversized body gives 413. A 200 would tell clients the operation succeeded.
-5. **Event loop.** Node schedules callbacks on the JavaScript thread. A synchronous file read blocks other callbacks. Awaiting a file promise lets the loop serve other requests.
-6. **Dependencies.** Runtime packages belong in dependencies, development tools in devDependencies. The lockfile pins the dependency tree. npm recreates node_modules locally. This project uses built-in modules.
-7. **Modules.** An export exposes a binding and import makes it available in another module. Node normally evaluates an ES module once per resolved URL in a process and reuses it.
-8. **Client validation.** Any HTTP client can send a request without opening the page. The invalid form example above shows why validation belongs on the server too.
-9. **PORT.** An environment variable lets the same code run on different ports. The default is 3000. Try PORT=3100 npm start.
-10. **Pure function.** Equal inputs give equal results without observable side effects. The calculator has no file, clock, console or HTTP access. node:test can compare its output directly with a hand calculation.
+## Live changes to practise
 
-## Тренировка изменения кода
-
-- **Новая граница.** На тренировочной копии поменяй порог группы с 10 до 12. Сначала проверь, какие тесты падают. Обнови текст правила в views.js и добавь проверки для 11 и 12 билетов. При базовой цене 1 000 ₸, обычном покупателе и 5 днях до события ожидаются 11 550 ₸ и 11 340 ₸. Перед сдачей оставь исходное правило 10+.
-- **Заголовок X-Response-Time.** В обработчике запроса оберни res.writeHead, сохрани привязку this и установи заголовок перед вызовом оригинала. Измеряй время до отправки заголовков. В finish менять заголовки уже поздно. Проверь через curl -i.
-- **Фильтр истории.** Проверь query.category по списку buyers. Сначала отфильтруй записи по result.category, затем примени limit. Проверь ситуацию, когда самые новые записи принадлежат другой категории.
-- **Новое поле.** Добавь числовое правило в limits, поле в шаблон, значение в seed и обработку в калькулятор. Обнови примеры запросов и тесты. Продумай, как читать старые записи, в которых нового поля ещё нет.
-
-Перед защитой самостоятельно повтори пример, объясни каждый переход и запусти `npm test`. Правила курса требуют личного участия в написании кода и раскрытия использования ИИ.
+- Add an optional organiser field in eventSchema, display it in show.ejs and test that it persists. The form iterates over the schema.
+- Add city to querySchema and list(), then add a labelled input. The page URL helper already carries validated query fields.
+- Add request IDs before the parsers with crypto.randomUUID(), set X-Request-Id and include the ID in the logger.
+- Show the 409 path by submitting the same venue with different case. The service throws VenueConflict and the error middleware maps it to the form.

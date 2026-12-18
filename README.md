@@ -1,88 +1,105 @@
 # Gatefold · Event Ticketing
 
-**Web Technologies 2 (Back End) · Assignment 1 · Variant 5**  
+**Web Technologies 2 (Back End) · Assignment 2 · Variant 5**
 Nurzhan Bakirov · Student ID 241276
+[Repository](https://github.com/nbrzhan/wt2-5-bakirov) · Branch `a2` · Tag `a2-final`
 
-Gatefold calculates ticket prices in Kazakhstani tenge. It shows which discounts apply, adds a service fee and keeps a local history of successful calculations. The form and JSON API use the same calculator.
+Gatefold schedules events in Kazakhstan and calculates ticket prices in tenge. Open an event to edit its schedule or choose **Price tickets** to prefill the calculator. Quotes do not reserve seats.
 
-Repository [nbrzhan/wt2-5-bakirov](https://github.com/nbrzhan/wt2-5-bakirov) · Assignment tag `a1-final`
+![Gatefold home page](docs/screenshots/a2/home.png)
 
 ## Run locally
 
-Use Node.js 24 LTS and npm. From the directory containing `package.json`, run the following commands.
+Use Node.js 24 LTS and npm. From the project root run
 
 ```sh
-npm install
+npm ci
 npm test
 npm start
 ```
 
-Open [the calculator](http://127.0.0.1:3000/). Stop it with Ctrl+C. For automatic restarts during development, use `npm run dev`. There are no third-party dependencies. The tests use temporary directories and local ports, leaving the app's history unchanged.
+Open [Gatefold](http://localhost:3000/) or [the event list](http://localhost:3000/events). Use `npm run dev` for watch mode. To choose a different port run `PORT=3100 npm start`. Stop with Ctrl+C. No database or API keys are required.
 
-| Environment variable | Default | Purpose |
-| --- | --- | --- |
-| `PORT` | `3000` | Local HTTP port on 127.0.0.1 |
+The runtime dependencies are Express 5 and EJS. Supertest is a development dependency. The test suite has 17 A1 tests and 12 A2 tests. The original calculator and pricing tests are unchanged. The A1 HTTP tests import the app factory so the production listener never starts during tests. Tests write to temporary copies of the data.
 
-For example, run `PORT=3100 npm start` on macOS or Linux. To use a file, copy `.env.example` to `.env` and run `node --env-file=.env server.js`. No credentials are needed.
+## How requests work
 
-## Pricing
+- [app.js](app.js) configures parsers, static files, the finish logger and routers, followed by the 404 and error handlers. [server.js](server.js) only starts the listener.
+- [Event routes](routes/events.routes.js) attach the reusable schema validator and ID loader. [API routes](routes/api.routes.js) use the same list and detail controllers with JSON output.
+- [Controllers](controllers/events.controller.js) choose a view, JSON or a 303 redirect. [The service](services/events.service.js) handles venue conflicts, filtering and sorting. [The repository](models/events.repository.js) uses fs/promises to persist the event array in [data/events.json](data/events.json).
+- EJS partials share the navigation and author information. All user text is escaped. Only partial includes use raw output.
 
-| Required field | Accepted value | Effect |
-| --- | --- | --- |
-| `basePrice` | 0–10,000,000 KZT, up to two decimal places | Starting price of one ticket |
-| `quantity` | 1–1,000 whole tickets | 10% off for 10 or more |
-| `buyerType` | `regular`, `student`, `senior` | 0%, 20% or 30% off, respectively |
-| `daysBefore` | 0–3,650 whole days | 15% off for 30 or more days |
+## Events and booking conflicts
 
-The upper bounds are application limits. The variant specifies the discount thresholds. The seed in [data/seed.json](data/seed.json) supplies the initial form values and the student's details. Opening the form leaves the history unchanged.
+The twelve sample listings include a workshop by Nurzhan Bakirov. Each record has a generated UUID, creation time and last update time. The required fields are
 
-**Worked example.** A student books ten tickets at 10,000 ₸ each, 30 days early. One ticket costs 10,000 × 0.80 × 0.85 × 0.90 = **6,120 ₸**. The subtotal is 61,200 ₸. The 5% service fee is 3,060 ₸, so the total is **64,260 ₸**. The API keeps unrounded numbers. HTML and CSV display currency to two decimal places.
-
-## Endpoints
-
-| Method | Path | Successful response | Input or errors |
-| --- | --- | --- | --- |
-| GET | `/` | 200 HTML calculator | Pre-filled example |
-| GET | `/style.css` | 200 CSS | Styles |
-| GET | `/poster.svg` | 200 SVG | Original ticket artwork |
-| POST | `/calculate` | 200 HTML breakdown | Four URL-encoded fields. 400 preserves values, 413 over 10,240 bytes, 415 for unsupported media |
-| GET | `/api/calculate` | 200 JSON with input, result and calculatedAt | Four query fields. 400 lists all invalid fields |
-| GET | `/api/history` | 200 JSON array, newest first | Optional `limit` from 1 to 100, default 20. Invalid limits return 400 |
-| DELETE | `/api/history` | 204 empty response | Clears all local calculations |
-| GET | `/api/history.csv` | 200 CSV attachment | Exports all calculations, newest first |
-| GET | `/history` | 200 HTML | Last ten calculations |
-| GET | `/about` | 200 HTML | Student, variant and pricing rules |
-
-Unknown paths return 404. Unsupported methods return 405 with an `Allow` header. Paths beginning with `/api/` return JSON errors. Other paths return HTML errors.
-
-## Try it
-
-Import [the Postman collection](docs/Gatefold.postman_collection.json) and send **Student group**. The collection checks the total and includes an invalid form for the defense. The examples below also work from a terminal.
-
-```sh
-curl 'http://127.0.0.1:3000/api/calculate?basePrice=10000&quantity=10&buyerType=student&daysBefore=30'
-curl -i -d 'basePrice=10000&quantity=0&buyerType=student&daysBefore=30' http://127.0.0.1:3000/calculate
-curl 'http://127.0.0.1:3000/api/history?limit=10'
-```
-
-Both calculation routes append a record on success, including repeated GET requests as required by A1. A missing `data/history.json` starts as an empty array. If it contains invalid JSON or malformed records, the server logs the cause and returns a generic 500 on history access. Stop the server, preserve a copy of the damaged file and restore a valid backup before restarting.
-
-## Decisions
-
-The pure calculator accepts validated input, so the same tests cover both HTTP entry points. Each discount applies to the remaining price because the variant gives separate reductions without a stacking formula. A shared set of limits keeps HTML controls and server validation in sync. A promise queue serializes reads, appends and clears within a single process, and a temporary file protects the previous version during writes. A route map keeps the 404 and 405 checks in one place.
-
-## Screenshots
-
-| Form | Result |
+| Field | Accepted values |
 | --- | --- |
-| ![Ticket form prefilled for a student group](docs/screenshots/form.jpg) | ![Three discounts and a total of 64,260 tenge](docs/screenshots/result.jpg) |
-| **HTTP 400 with the original values** | **GET /api/calculate in the browser** |
-| ![Quantity zero rejected](docs/screenshots/error.jpg) | ![JSON response showing the breakdown](docs/screenshots/api.jpg) |
+| title | 2–120 trimmed characters |
+| category | Music, Sport, Theatre, Workshop or Conference |
+| startsAt | Future date and time. Local input uses Kazakhstan time (UTC+5). Explicit ISO offsets are converted. |
+| city and venue | 2–80 and 2–120 trimmed characters respectively |
+| price | 0–10,000,000 ₸ with up to two decimal places |
+| capacity | Integer from 1 to 1,000,000 |
 
-### Postman · GET /api/calculate
+**Business rule.** Two events cannot start at the same instant in the same venue and city. The comparison ignores case and repeated spaces. An edit excludes its own ID. Conflicts return 409 and keep the form values. Invalid fields return 400 with all field errors. The repository queues the entire read, check and write operation, then renames a temporary file. Run one server process per data file. The queue is local to that process.
 
-The student group request returned HTTP 200 with a price of 6,120 ₸ per ticket, a service fee of 3,060 ₸ and a total of 64,260 ₸. Open the screenshot to inspect the full response.
+## Pages
 
-[![Postman showing all four inputs, three discounts and the final total](docs/screenshots/postman.jpg)](docs/screenshots/postman.jpg)
+| Method | Path | Response |
+| --- | --- | --- |
+| GET | / | 200 home |
+| GET | /events | 200 list or 400 for a bad query |
+| GET | /events/new | 200 empty form |
+| POST | /events | 303 to the created event or 400 / 409 |
+| GET | /events/:id | 200 details or 404 |
+| GET | /events/:id/edit | 200 populated form or 404 |
+| POST | /events/:id | 303 to updated details or 400 / 404 / 409 |
+| POST | /events/:id/delete | Browser confirmation, then 303 to the list or 404 |
+| GET | /calculator | 200 form, optional event ID via ?event=, or quote with all four pricing fields. Invalid input returns 400, missing event or receipt returns 404. |
+| POST | /calculate | 303 to saved quote, 400 validation, 413 over 10 KB, 415 wrong media type |
+| GET | /history | 200 last ten quotes |
+| GET | /about | 200 author and variant |
 
-[Mobile layout at 360 px](docs/screenshots/mobile.jpg) · [AI disclosure](AI_USAGE.md) · [Defense notes](docs/DEFENSE.md)
+Successful event writes redirect with `?msg=created`, `updated` or `deleted`. Refreshing the destination does not resubmit the form.
+
+## API
+
+| Method | Path | Response |
+| --- | --- | --- |
+| GET | /api/events | 200 array or 400 |
+| GET | /api/events/:id | 200 object or 404 with error NotFound and message |
+| GET | /api/calculate | 200 input, result and calculatedAt or 400 with details |
+| GET | /api/history | 200 newest first. Optional limit 1–100, default 20. Invalid limits return 400. |
+| GET | /api/history.csv | 200 CSV download |
+| DELETE | /api/history | 204 clears A1 quote history |
+
+Event API access is read-only. Event changes go through the HTML forms. The A1 history and CSV routes remain available. Successful calculations append a quote to data/history.json. Unknown paths under /api return JSON. Other unknown paths render HTML. Unexpected failures log the stack on the server and return a generic 500.
+
+### Search and pagination
+
+[Try a filtered list](http://localhost:3000/events?q=Almaty&category=Music&sort=price&order=desc&page=1&limit=2) or [request the same JSON](http://localhost:3000/api/events?q=Almaty&category=Music&sort=price&order=desc&page=1&limit=2).
+
+Search with `q` across title, city, venue and category without regard to case. Use `category` for an exact category. Sort by `startsAt` (default), `title`, `price` or `capacity` in `asc` (default) or `desc` order. The page starts at 1 and limit accepts 1–100. HTML shows six rows by default. JSON returns every match unless pagination is requested. Previous and Next preserve the filters.
+
+### Ticket pricing
+
+[Student group example](http://localhost:3000/api/calculate?basePrice=10000&quantity=10&buyerType=student&daysBefore=30)
+
+A student buying ten tickets at 10,000 ₸ each 30 days early pays 10,000 × 0.80 × 0.85 × 0.90 = 6,120 ₸ per ticket. A 5% fee on 61,200 ₸ brings the total to **64,260 ₸**. A senior gets 30% instead of the student rate of 20%. Regular buyers have no category discount. The early rate begins at 30 days and the group rate at ten tickets. Input limits are 0–10,000,000 for basePrice, 1–1,000 for quantity and 0–3,650 for daysBefore. The buyerType values are regular, student and senior.
+
+## Browser checks
+
+The examples below use a temporary copy of the seed file. The invalid submission bypassed browser checks to demonstrate server validation.
+
+| Music sorted by descending price | Three validation errors |
+| --- | --- |
+| ![Filtered list](docs/screenshots/a2/list.png) | ![Invalid form](docs/screenshots/a2/errors.png) |
+| **Event details** | **Missing event** |
+| ![Details](docs/screenshots/a2/details.png) | ![404](docs/screenshots/a2/404.png) |
+
+The title `<script>alert(1)</script>` was submitted using the create form. Chrome displayed the literal title with no alert. Supertest checks the escaped text in the list, details and edit form.
+
+![Escaped title](docs/screenshots/a2/escaped.png)
+
+[Mobile view](docs/screenshots/a2/mobile.png) · [Defense walkthrough](docs/DEFENSE.md) · [Postman collection](docs/Gatefold.postman_collection.json) · [AI usage](AI_USAGE.md)

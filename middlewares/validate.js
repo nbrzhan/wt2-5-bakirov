@@ -17,7 +17,7 @@ function parse(value, rule) {
   if (!/^-?(?:\d+\.?\d*|\.\d+)$/.test(value)) return;
   const n = Number(value);
   if (!Number.isFinite(n) || (rule.type === 'integer' && !Number.isSafeInteger(n))) return;
-  if (rule.step === 0.01 && !/^-?\d*\.?\d{0,2}$/.test(value)) return;
+  if (rule.step === 0.01 && (value.split('.')[1]?.length ?? 0) > 2) return;
   return n;
 }
 

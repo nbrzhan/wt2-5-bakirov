@@ -3,11 +3,20 @@ import { buyers, limits, parseLimit, validate } from '../lib/validate.js';
 import { toCsv } from '../lib/csv.js';
 import seed from '../data/seed.json' with { type: 'json' };
 
-function form(res, values, errors = {}) {
-  return res.render('calculator', { title: 'Ticket calculator', buyers, limits, values, errors });
+function form(res, values, errors = {}, eventTitle = '') {
+  return res.render('calculator', { title: 'Ticket calculator', buyers, limits, values, errors, eventTitle });
 }
 
 export async function calculator(req, res) {
+  if (req.query.event !== undefined) {
+    const event = await req.app.locals.events.find(req.query.event);
+    if (!event) throw Object.assign(new Error('Event not found.'), { status: 404 });
+    const daysBefore = Math.floor((Date.parse(event.startsAt) - Date.now()) / 86400000);
+    return form(res, {
+      basePrice: event.price, quantity: 1, buyerType: 'regular',
+      daysBefore: Math.max(0, daysBefore)
+    }, {}, event.title);
+  }
   if (req.query.receipt) {
     const rows = await req.app.locals.history.list();
     const receipt = rows.find(row => row.id === req.query.receipt);

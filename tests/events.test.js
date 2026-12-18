@@ -149,3 +149,13 @@ test('calculator HTML and API share discounts and reject invalid inputs', async 
   await client.get('/calculator?quantity=0').expect(400);
   await client.get('/api/calculate?quantity=0').expect(400);
 });
+
+test('pricing an event prefills its name and price without recording a quote', async t => {
+  const { client } = await fixture(t);
+  const [show] = (await client.get('/api/events?category=Music')).body;
+  const page = await client.get('/calculator?event=' + show.id).expect(200);
+  assert.ok(page.text.includes(show.title));
+  assert.ok(page.text.includes('value="' + show.price + '"'));
+  await client.get('/api/history').expect(200, []);
+  await client.get('/calculator?event=missing').expect(404);
+});

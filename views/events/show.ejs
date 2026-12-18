@@ -13,7 +13,8 @@
       <dt>Ticket price</dt><dd><%= money(event.price) %></dd>
     </dl>
     <div class="actions">
-      <a class="button" href="/events/<%= event.id %>/edit">Edit event</a>
+      <a class="button" href="/calculator?event=<%= event.id %>">Price tickets</a>
+      <a href="/events/<%= event.id %>/edit">Edit event</a>
       <form data-confirm method="post" action="/events/<%= event.id %>/delete"><button class="delete">Delete event</button></form>
     </div>
   </section>

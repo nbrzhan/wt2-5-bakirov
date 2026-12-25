@@ -2,16 +2,15 @@ import { eventSchema, categories, sorts } from '../services/events.service.js';
 
 export async function list(req, res) {
   const query = { sort: 'startsAt', order: 'asc', page: 1, ...req.validated };
-  if (!res.locals.api || req.validated.page) query.limit ??= 6;
+  query.limit ??= res.locals.api ? 10 : 6;
   const { rows, total } = await req.app.locals.events.list(query);
-  if (res.locals.api) return res.json(rows);
+  if (res.locals.api) return res.json({ data: rows, meta: { page: query.page, limit: query.limit, total } });
   const pageUrl = page => '/events?' + new URLSearchParams({ ...query, page });
   res.render('events/list', { title: 'Events', rows, total, query, categories, sorts, pageUrl,
     message: req.query.msg === 'deleted' ? 'Event deleted.' : '' });
 }
 
 export function show(req, res) {
-  if (res.locals.api) return res.json(req.item);
   const msg = req.query.msg;
   res.render('events/show', { title: req.item.title, event: req.item,
     message: msg === 'created' ? 'Event created.' : msg === 'updated' ? 'Event updated.' : '' });

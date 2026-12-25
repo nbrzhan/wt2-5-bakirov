@@ -1,39 +1,12 @@
-# Gatefold defense guide
+# Gatefold A3 walkthrough
 
-## Walk through one failed submission
+Start the database and the application, then open Postman requests 01–03. The example record is Steppe Sound Festival. On a new installation it has three sales at 18,500 KZT each.
 
-Run `npm start` and open /events/new. Use this command in a second terminal to send a zero capacity directly to the server. The browser normally blocks it with min=1.
+1. GET /api/events/5d105834-e00e-4872-ad38-fe598cd20f11 enters routes/api.routes.js and calls detail in controllers/api.controller.js.
+2. The service delegates to detail in models/events.repository.js. The driver sends an SQL statement plus the UUID as $1. JOIN resolves the venue and LEFT JOIN retains events without sales.
+3. GROUP BY e.id, v.id produces one result per show. jsonb_build_object projects ticket fields. jsonb_agg collects them in seat order. FILTER excludes a null join row and COALESCE returns an empty array for an unsold show.
+4. An empty result raises MissingEvent (404). Invalid UUID syntax raises PostgreSQL 22P02 (400). The handler exposes no SQL internals.
+5. In requests 13–16, inspect models/tickets.repository.js. The second ticket repeats the seat. The failing INSERT undoes the preceding UPDATE. The counter remains one and the array still contains one ticket. Request 18 demonstrates ON DELETE RESTRICT.
+6. Compare requests 21 and 22 using X-Cache and response times. Request 23 enriches the show with the same day and city. For request 26, run npm run demo:failure in a second terminal.
 
-```sh
-curl -i http://localhost:3000/events \
-  -d 'title=Demo&category=Music&startsAt=2099-06-01T19:00&city=Almaty&venue=Studio&price=5000&capacity=0'
-```
-
-1. The URL-encoded parser builds req.body. The JSON parser and static middleware pass this request on.
-2. The logger registers a finish callback. The app sets the navigation path and cache policy. The pages router has no matching POST.
-3. The /events router matches POST /. The submission middleware sets res.locals.eventForm. There is no ID to load for creation.
-4. validate(eventSchema) checks every field. Capacity parses as an integer but fails its minimum. The validator calls next(err) with status 400 and a capacity message.
-5. Express skips save, the remaining normal handlers and the 404 middleware. The service and repository receive no write.
-6. errorHandler sets 400 and renders events/form with the original values and field messages. The logger prints method, URL, status and elapsed milliseconds after the response finishes.
-
-Change capacity to 120. The controller calls the service, which checks availability inside the repository queue. The first successful request returns 303. A repeat at the same city, venue and instant returns 409. Clean up the demo through the event details page.
-
-## Ten short answers
-
-1. **Middleware** receives req, res and next. Calling next() continues the normal chain. Calling next(err) selects error handlers. A request hangs if a handler neither responds nor passes control onward.
-2. **Errors** use four parameters so Express recognises the handler. It comes last because Express searches forward. Rejected async handlers in Express 5 also reach it.
-3. **MVC** separates event storage, EJS rendering and HTTP decisions. The service owns booking rules so neither view nor controller has to know how events are stored.
-4. **Inputs** come from req.params.id for a path segment, req.query.category for a list filter and req.body.capacity for a submitted field.
-5. **Responses** use send for a body, json for serialised data, render for an EJS page and redirect for a new location.
-6. **Post/Redirect/Get** uses a 303 after writing. The browser follows with GET. Reloading repeats the read.
-7. **Escaping** with `<%= %>` treats user titles as text. Raw `<%- %>` can turn input into markup and allow XSS. Only trusted partials use raw output.
-8. **Routers** group related handlers. Mounting at /events lets the module declare relative paths and reuse validation.
-9. **Startup** belongs in server.js. Importing app.js lets Supertest supply a temporary listener and a test repository.
-10. **Static files** include the SVGs, CSS and confirmation script. The event list is dynamic because each request selects records and renders EJS.
-
-## Live changes to practise
-
-- Add an optional organiser field in eventSchema, display it in show.ejs and test that it persists. The form iterates over the schema.
-- Add city to querySchema and list(), then add a labelled input. The page URL helper already carries validated query fields.
-- Add request IDs before the parsers with crypto.randomUUID(), set X-Request-Id and include the ID in the logger.
-- Show the 409 path by submitting the same venue with different case. The service throws VenueConflict and the error middleware maps it to the form.
+The revenue query is in models/reports.repository.js. Change the two dates in the report URL to demonstrate parameterized filtering. The browser page /revenue shows the same aggregation without date boundaries.

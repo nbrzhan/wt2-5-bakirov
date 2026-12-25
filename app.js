@@ -8,16 +8,19 @@ import { notFound } from './middlewares/not-found.js';
 import { errorHandler } from './middlewares/error-handler.js';
 import { createEventService } from './services/events.service.js';
 import { createRepository } from './models/events.repository.js';
-import { createStorage } from './lib/storage.js';
+import { createQuotes } from './models/quotes.repository.js';
+import { createTickets } from './models/tickets.repository.js';
+import { revenue } from './models/reports.repository.js';
 import student from './data/seed.json' with { type: 'json' };
 
-export function createApp(history = createStorage(), repository = createRepository()) {
+export function createApp(history = createQuotes(), repository = createRepository(), options = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('view engine', 'ejs');
   app.set('views', import.meta.dirname + '/views');
   Object.assign(app.locals, {
-    student, history, events: createEventService(repository),
+    student, history, tickets: createTickets(options.db), revenue: range => revenue(range, options.db),
+    events: createEventService(repository),
     money: n => n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ₸',
     date: iso => new Date(iso).toLocaleString('en-GB', {
       timeZone: 'Asia/Almaty', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'

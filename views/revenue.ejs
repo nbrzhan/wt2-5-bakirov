@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<p class="kicker">Box office · Kazakhstan</p>
+<div class="heading"><h1>Ticket revenue</h1><a href="/api/reports/revenue">View JSON ↗</a></div>
+<section class="metrics">
+  <div>Gross sales<strong><%= money(rows.reduce((s,r) => s + r.revenue, 0)) %></strong></div>
+  <div>Tickets sold<strong><%= rows.reduce((s,r) => s + r.ticketsSold, 0) %></strong></div>
+  <div>Events<strong><%= rows.length %></strong></div>
+</section>
+<h2>Sales by event</h2>
+<% const max = rows[0]?.revenue || 1; %>
+<% for (const row of rows) { %>
+  <a class="sale" href="/events/<%= row.id %>">
+    <span><%= row.title %><small><%= row.city %> · <%= row.ticketsSold %> sold</small></span>
+    <span class="track"><span style="width:<%= row.revenue * 100 / max %>%"></span></span>
+    <b><%= money(row.revenue) %></b>
+  </a>
+<% } %>
+<%- include('partials/footer') %>

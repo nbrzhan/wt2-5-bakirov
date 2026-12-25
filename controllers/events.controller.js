@@ -13,7 +13,7 @@ export async function list(req, res) {
 export function show(req, res) {
   const msg = req.query.msg;
   res.render('events/show', { title: req.item.title, event: req.item,
-    message: msg === 'created' ? 'Event created.' : msg === 'updated' ? 'Event updated.' : '' });
+    message: msg === 'sold' ? 'Ticket recorded.' : msg === 'created' ? 'Event created.' : msg === 'updated' ? 'Event updated.' : '' });
 }
 
 export function form(req, res) {

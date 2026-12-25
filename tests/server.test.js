@@ -1,11 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
-import { createApp } from '../app.js';
-import { createStorage } from '../lib/storage.js';
+import { fixture as database } from './fixture.js';
+import { createQuotes } from '../models/quotes.repository.js';
 import seed from '../data/seed.json' with { type: 'json' };
 
 const fields = new URLSearchParams(seed.input).toString();
@@ -14,16 +11,14 @@ const post = body => ({
 });
 
 async function fixture(t) {
-  const root = await mkdtemp(join(tmpdir(), 'gatefold-'));
-  const file = join(root, 'history.json');
-  const server = createApp(createStorage(file)).listen(0, '127.0.0.1');
+  const { db, build } = await database(t);
+  const server = build().listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(async () => {
     await new Promise(resolve => server.close(resolve));
-    await rm(root, { recursive: true, force: true });
   });
   const base = 'http://127.0.0.1:' + server.address().port;
-  return { file, request: (path, options) => fetch(base + path, options) };
+  return { db, request: (path, options) => fetch(base + path, options) };
 }
 
 test('form, about, history and styles are served with their media types', async t => {
@@ -40,7 +35,7 @@ test('form, about, history and styles are served with their media types', async 
 });
 
 test('HTML and API successes persist in newest-first order and survive reopening', async t => {
-  const { request, file } = await fixture(t);
+  const { request, db } = await fixture(t);
   const form = await request('/calculate', post(fields));
   assert.equal(form.status, 200);
   assert.match(await form.text(), /64,260.00 ₸/);
@@ -48,7 +43,7 @@ test('HTML and API successes persist in newest-first order and survive reopening
   assert.equal(response.status, 200);
   const data = await response.json();
   assert.equal(data.result.total, 70686);
-  const rows = await createStorage(file).list();
+  const rows = await createQuotes(db).list();
   assert.equal(rows.length, 2);
   assert.equal(rows[0].createdAt, data.calculatedAt);
   assert.deepEqual(rows[1].input, seed.input);
@@ -129,17 +124,14 @@ test('parallel requests, default limit, last ten, CSV and DELETE', async t => {
   assert.deepEqual(await (await request('/api/history')).json(), []);
 });
 
-test('corrupt history returns a generic 500, preserves data and recovers after repair', async t => {
-  const { file, request } = await fixture(t);
+test('a database failure is logged privately and recovery restores history', async t => {
+  const { db, request } = await fixture(t);
   const log = t.mock.method(console, 'error', () => {});
-  for (const broken of ['{', '{}', '[{}]']) {
-    await writeFile(file, broken);
-    const response = await request('/api/calculate?' + fields);
-    assert.equal(response.status, 500);
-    assert.deepEqual(await response.json(), { error: 'Internal server error' });
-    assert.equal(await readFile(file, 'utf8'), broken);
-  }
-  assert.equal(log.mock.callCount(), 3);
-  await writeFile(file, '[]');
+  const broken = t.mock.method(db, 'query', async () => { throw new Error('internal details'); });
+  const response = await request('/api/history');
+  assert.equal(response.status, 500);
+  assert.deepEqual(await response.json(), { error: 'Internal server error' });
+  assert.equal(log.mock.callCount(), 1);
+  broken.mock.restore();
   assert.equal((await request('/api/history')).status, 200);
 });

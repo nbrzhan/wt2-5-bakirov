@@ -1,0 +1,719 @@
+{
+  "info": {
+    "name": "Gatefold A3 | Event Ticketing",
+    "description": "Run in order on a demo database. One event with a ticket stays for the report. Start npm run demo:failure for the final request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 · 200 · Event with tickets",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/events/5d105834-e00e-4872-ad38-fe598cd20f11"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.tickets).to.be.an('array').that.is.not.empty; pm.expect(r.tickets[0]).to.include.keys('id','buyerEmail','seat','pricePaid'); pm.expect(r.sold).to.equal(r.tickets.length);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · 404 · Missing event",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/events/00000000-0000-0000-0000-000000000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.error).to.be.a('string'); pm.expect(r.message).to.be.a('string');",
+              "  pm.expect(r.error).to.eql('NotFound');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · 400 · Invalid UUID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/events/bad-id"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.error).to.be.a('string'); pm.expect(r.message).to.be.a('string');",
+              "  pm.expect(r.error).to.eql('ValidationError');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · 200 · Search and page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/events?q=Almaty&category=Music&sort=price&order=desc&limit=2&page=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.meta).to.include({page:1,limit:2}); pm.expect(r.meta.total).to.be.at.least(2); pm.expect(r.data).to.have.length(2); pm.expect(r.data[0].price).to.be.at.least(r.data[1].price);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · 400 · Page too large",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/events?limit=51"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.error).to.be.a('string'); pm.expect(r.message).to.be.a('string');",
+              "  pm.expect(r.error).to.eql('ValidationError');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · 201 · Create temporary event",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/events",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Jazz at sunset\",\n  \"category\": \"Music\",\n  \"city\": \"Almaty\",\n  \"venue\": \"River Club {{run}}\",\n  \"capacity\": 24,\n  \"price\": 7500,\n  \"startsAt\": \"{{date}}T19:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('run',pm.variables.replaceIn('{{$guid}}'));",
+              "pm.collectionVariables.set('date',new Date(Date.now()+3*86400000).toISOString().slice(0,10));",
+              "pm.collectionVariables.unset('eventId');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.id).to.be.a('string'); pm.expect(pm.response.headers.get('Location')).to.eql('/api/events/'+r.id); pm.collectionVariables.set('eventId', r.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · 200 · Read temporary event",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/events/{{eventId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.id).to.eql(pm.collectionVariables.get('eventId')); pm.expect(r.tickets).to.eql([]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 · 400 · Reject bad capacity",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/events",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Jazz at sunset\",\n  \"category\": \"Music\",\n  \"city\": \"Almaty\",\n  \"venue\": \"River Club {{run}}\",\n  \"capacity\": 0,\n  \"price\": 7500,\n  \"startsAt\": \"{{date}}T19:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.error).to.be.a('string'); pm.expect(r.message).to.be.a('string');",
+              "  pm.expect(r.details.capacity).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 · 409 · Duplicate venue slot",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/events",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Jazz at sunset\",\n  \"category\": \"Music\",\n  \"city\": \"Almaty\",\n  \"venue\": \"River Club {{run}}\",\n  \"capacity\": 24,\n  \"price\": 7500,\n  \"startsAt\": \"{{date}}T19:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.error).to.be.a('string'); pm.expect(r.message).to.be.a('string');",
+              "  pm.expect(r.error).to.eql('Conflict');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 · 200 · Replace editable fields",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/events/{{eventId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Jazz at sunset\",\n  \"category\": \"Music\",\n  \"city\": \"Almaty\",\n  \"venue\": \"River Club {{run}}\",\n  \"capacity\": 30,\n  \"price\": 7500,\n  \"startsAt\": \"{{date}}T19:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.capacity).to.eql(30); pm.expect(r.id).to.eql(pm.collectionVariables.get('eventId'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 · 204 · Delete empty event",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/events/{{eventId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+              "pm.test('Response contract', () => {",
+              "  pm.expect(pm.response.text()).to.eql('');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 · 404 · Verify deleted event",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/events/{{eventId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.error).to.be.a('string'); pm.expect(r.message).to.be.a('string');",
+              "  pm.expect(r.error).to.eql('NotFound');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 · 201 · Create ticket demo",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/events",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Jazz at sunset\",\n  \"category\": \"Music\",\n  \"city\": \"Almaty\",\n  \"venue\": \"Blue Room {{run}}\",\n  \"capacity\": 24,\n  \"price\": 7500,\n  \"startsAt\": \"{{date}}T19:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('run',pm.variables.replaceIn('{{$guid}}'));",
+              "pm.collectionVariables.set('date',new Date(Date.now()+3*86400000).toISOString().slice(0,10));",
+              "pm.collectionVariables.unset('eventId');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.id).to.be.a('string'); pm.expect(pm.response.headers.get('Location')).to.eql('/api/events/'+r.id); pm.collectionVariables.set('eventId', r.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 · 201 · Issue a ticket",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/events/{{eventId}}/tickets",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"buyerEmail\": \"dana@example.org\",\n  \"seat\": \"A-12\",\n  \"pricePaid\": 6500\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r).to.include({seat:'A-12',pricePaid:6500,eventId:pm.collectionVariables.get('eventId')});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 · 409 · Duplicate seat triggers rollback",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/events/{{eventId}}/tickets",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"buyerEmail\": \"other@example.org\",\n  \"seat\": \"a-12\",\n  \"pricePaid\": 6500\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.error).to.be.a('string'); pm.expect(r.message).to.be.a('string');",
+              "  pm.expect(r.message).to.include('seat');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 · 200 · Verify unchanged counter",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/events/{{eventId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r).to.include({sold:1,available:23}); pm.expect(r.tickets).to.have.length(1);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 · 200 · List tickets",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/events/{{eventId}}/tickets"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r).to.have.length(1); pm.expect(r[0].buyerEmail).to.eql('dana@example.org');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 · 409 · Reject referenced deletion",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/events/{{eventId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.error).to.be.a('string'); pm.expect(r.message).to.be.a('string');",
+              "  pm.expect(r.error).to.eql('Conflict');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 · 200 · Revenue for the event day",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/revenue?from={{date}}&to={{date}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r).to.be.an('array'); pm.expect(r.find(x=>x.id===pm.collectionVariables.get('eventId'))).to.include({ticketsSold:1,revenue:6500});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 · 400 · Reversed report range",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/revenue?from=2027-02-02&to=2027-01-01"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.error).to.be.a('string'); pm.expect(r.message).to.be.a('string');",
+              "  pm.expect(r.error).to.eql('ValidationError');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 · 200 · Forecast and public holiday",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/external/outlook?q=Almaty&date={{date}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r).to.include.keys('city','date','maxC','minC','isHoliday','holiday'); pm.expect(r.maxC).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 · 200 · In-memory cache",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/external/outlook?q=Almaty&date={{date}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.forecastAvailable).to.eql(true); pm.expect(pm.response.headers.get('X-Cache')).to.eql('MEMORY');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 · 200 · Enriched detail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/events/{{eventId}}?include=external"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.external.date).to.equal(pm.collectionVariables.get('date')); pm.expect(r.external.isHoliday).to.be.a('boolean');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 · 400 · Empty city",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/external/outlook?q="
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.error).to.be.a('string'); pm.expect(r.message).to.be.a('string');",
+              "  pm.expect(r.error).to.eql('ValidationError');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 · 404 · City not found",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/external/outlook?q=Zzzzxxxqqqnocity"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.error).to.be.a('string'); pm.expect(r.message).to.be.a('string');",
+              "  pm.expect(r.error).to.eql('NotFound');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 · 502 · Wrong upstream on isolated server",
+      "request": {
+        "method": "GET",
+        "url": "{{failureBaseUrl}}/api/external/outlook?q=Almaty"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 502', () => pm.response.to.have.status(502));",
+              "pm.test('Response contract', () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.error).to.be.a('string'); pm.expect(r.message).to.be.a('string');",
+              "  pm.expect(r.error).to.eql('BadGateway');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,14 +1,22 @@
 import { Router } from 'express';
 import * as events from '../controllers/events.controller.js';
 import * as calculator from '../controllers/calculator.controller.js';
-import { querySchema } from '../services/events.service.js';
-import { loadItem } from '../middlewares/load-item.js';
+import { ticketBody, ticketSchema, jsonObject } from '../middlewares/api-input.js';
+import * as api from '../controllers/api.controller.js';
+import { eventSchema, querySchema } from '../services/events.service.js';
 import { validate } from '../middlewares/validate.js';
 
 const router = Router();
 router.use((req, res, next) => { res.locals.api = true; next(); });
 router.get('/events', validate(querySchema, 'query'), events.list);
-router.get('/events/:id', loadItem, events.show);
+router.get('/events/:id', api.detail);
+router.post('/events', jsonObject, validate(eventSchema), api.create);
+router.put('/events/:id', jsonObject, validate(eventSchema), api.update);
+router.delete('/events/:id', api.remove);
+router.get('/events/:id/tickets', api.tickets);
+router.post('/events/:id/tickets', jsonObject, ticketBody, validate(ticketSchema), api.issue);
+router.get('/reports/revenue', api.report);
+router.get('/external/outlook', api.outlook);
 router.get('/calculate', calculator.quote);
 router.get('/history', calculator.history);
 router.delete('/history', calculator.clear);

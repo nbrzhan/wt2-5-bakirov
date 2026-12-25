@@ -1,22 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, copyFile, readFile, writeFile, rm } from 'node:fs/promises';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
-import request from 'supertest';
-import { createApp } from '../app.js';
-import { createStorage } from '../lib/storage.js';
-import { createRepository } from '../models/events.repository.js';
+import { fixture } from './fixture.js';
 import { validate } from '../middlewares/validate.js';
-
-async function fixture(t) {
-  const root = await mkdtemp(join(tmpdir(), 'gatefold-events-'));
-  t.after(() => rm(root, { force: true, recursive: true }));
-  const file = join(root, 'events.json');
-  await copyFile(new URL('../data/events.json', import.meta.url), file);
-  const open = () => request(createApp(createStorage(join(root, 'history.json')), createRepository(file)));
-  return { client: open(), open, file };
-}
 
 const event = {
   title: 'Steppe Sessions', category: 'Music', city: 'Astana', venue: 'Open Stage',
@@ -38,13 +23,13 @@ test('the schema factory collects string, enum, date, number and integer errors'
 test('API search combines category and city, with numeric sorting and pages', async t => {
   const { client } = await fixture(t);
   const { body } = await client.get('/api/events?q=ALMATY&category=Music&sort=price&order=desc&limit=2').expect(200);
-  assert.deepEqual(body.map(e => e.price), [18500, 9500]);
+  assert.deepEqual(body.data.map(e => e.price), [18500, 9500]);
   const response = await client.get('/api/events?q=bAkIrOv').expect(200);
-  assert.equal(response.body[0].category, 'Workshop');
+  assert.equal(response.body.data[0].category, 'Workshop');
   const all = await client.get('/api/events').expect(200);
-  assert.ok(all.body.length >= 8);
-  const item = await client.get('/api/events/' + body[0].id).expect(200);
-  assert.deepEqual(item.body, body[0]);
+  assert.ok(all.body.data.length >= 8);
+  const item = await client.get('/api/events/' + body.data[0].id).expect(200);
+  assert.equal(item.body.id, body.data[0].id);
 });
 
 test('rejects invalid or repeated query values in both formats', async t => {
@@ -102,12 +87,12 @@ test('XSS payload stays text in the list, detail and edit form', async t => {
 });
 
 test('failed submission keeps values, reports all errors and does not write', async t => {
-  const { client, file } = await fixture(t);
-  const before = await readFile(file, 'utf8');
+  const { client, db } = await fixture(t);
+  const before = (await db.query('SELECT count(*) AS n FROM events')).rows[0].n;
   const { text } = await submit(client, '/events', { ...event, price: '-1', capacity: '0', startsAt: '2000-01-01T10:00' }).expect(400);
   assert.match(text, /Steppe Sessions/);
   assert.equal(text.match(/class="invalid"/g).length, 3);
-  assert.equal(await readFile(file, 'utf8'), before);
+  assert.equal((await db.query('SELECT count(*) AS n FROM events')).rows[0].n, before);
 });
 
 test('concurrent bookings at one instant cannot bypass the venue rule', async t => {
@@ -121,7 +106,8 @@ test('concurrent bookings at one instant cannot bypass the venue rule', async t 
 
 test('every event ID route loads the event before acting', async t => {
   const { client } = await fixture(t);
-  for (const path of ['/api/events/missing', '/api/missing']) {
+  await client.get('/api/events/missing').expect(400);
+  for (const path of ['/api/events/00000000-0000-0000-0000-000000000000', '/api/missing']) {
     const { body } = await client.get(path).expect(404);
     assert.equal(body.error, 'NotFound');
     assert.ok(body.message);
@@ -132,9 +118,9 @@ test('every event ID route loads the event before acting', async t => {
 });
 
 test('malformed event data yields a generic response and a logged stack', async t => {
-  const { client, file } = await fixture(t);
+  const { client, db } = await fixture(t);
   const log = t.mock.method(console, 'error', () => {});
-  await writeFile(file, 'private invalid content');
+  t.mock.method(db,'query',async () => { throw new SyntaxError('private invalid content'); });
   const res = await client.get('/api/events').expect(500);
   assert.deepEqual(res.body, { error: 'Internal server error' });
   assert.match(log.mock.calls[0].arguments[0], /SyntaxError/);
@@ -152,7 +138,7 @@ test('calculator HTML and API share discounts and reject invalid inputs', async 
 
 test('pricing an event prefills its name and price without recording a quote', async t => {
   const { client } = await fixture(t);
-  const [show] = (await client.get('/api/events?category=Music')).body;
+  const [show] = (await client.get('/api/events?category=Music')).body.data;
   const page = await client.get('/calculator?event=' + show.id).expect(200);
   assert.ok(page.text.includes(show.title));
   assert.ok(page.text.includes('value="' + show.price + '"'));

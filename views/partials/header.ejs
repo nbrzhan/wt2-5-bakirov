@@ -11,7 +11,7 @@
 <header><div class="wrap bar">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Gatefold</a>
   <nav aria-label="Main">
-    <% for (const [href, text] of [['/events','Events'],['/calculator','Calculator'],['/history','History'],['/about','About']]) { %>
+    <% for (const [href, text] of [['/events','Events'],['/calculator','Calculator'],['/history','History'],['/revenue','Revenue'],['/about','About']]) { %>
     <a href="<%= href %>" <% if(path.startsWith(href)) { %>aria-current="page"<% } %>><%= text %></a>
     <% } %>
   </nav>

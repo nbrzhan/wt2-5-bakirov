@@ -8,3 +8,7 @@ data/*.tmp
 *.zip
 .DS_Store
 *.log
+
+/tmp/
+/output/
+/*-LMS-draft.txt

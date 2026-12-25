@@ -1,4 +1,5 @@
 <%- include('../partials/header') %>
+<script defer src="/box-office.js"></script>
 <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
 <a href="/events">← All events</a>
 <article class="detail">
@@ -10,8 +11,11 @@
       <dt>Starts</dt><dd><%= date(event.startsAt) %> (UTC+5)</dd>
       <dt>Venue</dt><dd><%= event.venue %></dd>
       <dt>Capacity</dt><dd><%= event.capacity.toLocaleString('en-US') %></dd>
+      <dt>Seats available</dt><dd><%= event.available.toLocaleString('en-US') %></dd>
       <dt>Ticket price</dt><dd><%= money(event.price) %></dd>
     </dl>
+    <button id="outlook" type="button">Check weather and public holidays ↗</button>
+    <output id="forecast" aria-live="polite"></output>
     <div class="actions">
       <a class="button" href="/calculator?event=<%= event.id %>">Price tickets</a>
       <a href="/events/<%= event.id %>/edit">Edit event</a>
@@ -19,4 +23,11 @@
     </div>
   </section>
 </article>
+<form id="sale" data-id="<%= event.id %>">
+  <div><h2>Record a ticket</h2><small>Demo sale at face value · No payment</small></div>
+  <label>Buyer email<input required type="email" name="buyerEmail" placeholder="guest@example.org" maxlength="254"></label>
+  <label>Seat<input required name="seat" placeholder="B12" maxlength="20"></label>
+  <button <%= event.available ? '' : 'disabled' %>><%= event.available ? 'Record sale' : 'Sold out' %></button>
+  <output aria-live="polite"></output>
+</form>
 <%- include('../partials/footer') %>

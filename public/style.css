@@ -95,3 +95,27 @@ dd{text-align:right;font-weight:600;margin:0;padding-left:14px;overflow-wrap:any
   footer{flex-wrap:wrap;font-size:13px;gap:4px}
   .hero figure{transform:none}.lead{font-size:18px}
 }
+.metrics,.sale{display:grid;grid-template-columns:2fr 1fr 1fr;align-items:center;gap:20px}
+.metrics{background:#221e3a;color:#edeafa;padding:26px 32px;margin:20px 0 36px;border-radius:14px;font-size:14px}
+.metrics strong{display:block;font-size:clamp(20px,3vw,38px);letter-spacing:-.04em;color:white}
+.metrics div:first-child strong{color:#ffda50}
+.sale{border-bottom:1px solid var(--rule);padding:15px 0;color:var(--ink);overflow-wrap:anywhere}
+.sale small{display:block;color:var(--muted);font-weight:400}
+.sale b{text-align:right;font-variant-numeric:tabular-nums}
+.track,.track span{display:block;height:8px;border-radius:8px;background:#e3def4}
+.track span{background:var(--violet)}
+#outlook{background:transparent;color:var(--violet);padding:0;min-height:30px}
+#forecast{display:block;font-size:15px}
+#sale{border-top:1px solid var(--rule);padding:24px 0;display:grid;align-items:end;gap:16px;grid-template-columns:1fr 1fr 140px auto}
+#sale output{grid-column:1/-1;color:var(--danger)}
+#sale small{color:var(--muted)}
+#sale button:disabled{opacity:.5}
+@media(max-width:760px){
+  #sale,.sale{grid-template-columns:1fr auto}
+  #sale div,#sale label:first-of-type{grid-column:1/-1}
+  .metrics{grid-template-columns:1fr 1fr;padding:20px;gap:10px}
+  .metrics div:first-child{grid-column:1/-1}
+  .track{display:none}
+  .bar nav{flex-wrap:wrap}
+  .heading{flex-wrap:wrap;gap:10px}
+}

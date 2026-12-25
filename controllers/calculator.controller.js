@@ -9,6 +9,9 @@ function form(res, values, errors = {}, eventTitle = '') {
 
 export async function calculator(req, res) {
   if (req.query.event !== undefined) {
+    if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(req.query.event)) {
+      throw Object.assign(new Error('Event not found.'), { status: 404 });
+    }
     const event = await req.app.locals.events.find(req.query.event);
     if (!event) throw Object.assign(new Error('Event not found.'), { status: 404 });
     const daysBefore = Math.floor((Date.parse(event.startsAt) - Date.now()) / 86400000);

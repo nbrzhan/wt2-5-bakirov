@@ -1,3 +1,4 @@
+import { createOutlook } from './services/open-meteo.client.js';
 import express from 'express';
 import pages from './routes/pages.routes.js';
 import events from './routes/events.routes.js';
@@ -19,6 +20,7 @@ export function createApp(history = createQuotes(), repository = createRepositor
   app.set('view engine', 'ejs');
   app.set('views', import.meta.dirname + '/views');
   Object.assign(app.locals, {
+    outlook: options.outlook ?? createOutlook(options.db),
     student, history, tickets: createTickets(options.db), revenue: range => revenue(range, options.db),
     events: createEventService(repository),
     money: n => n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ₸',

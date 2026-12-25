@@ -40,7 +40,7 @@ export function validate(schema, source = 'body') {
         (typeof value === 'number' && ['integer', 'number'].includes(rule.type));
       const parsed = validType ? parse(String(value), rule) : undefined;
       const size = rule.type === 'string' ? parsed?.length : parsed;
-      if (parsed === undefined) {
+      if (parsed === undefined || (rule.pattern && !rule.pattern.test(parsed))) {
         details[key] = rule.type === 'enum' ? 'Choose one of: ' + rule.values.join(', ') + '.'
           : 'Enter a valid ' + rule.type + ' for ' + label + '.';
       } else if (rule.future && Date.parse(parsed) <= Date.now()) {
